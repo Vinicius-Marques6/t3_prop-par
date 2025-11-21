@@ -12,8 +12,7 @@
 #define BLOCK_SIZE 16
 
 __global__ void fw_kernel(int *dist, int n, int k) {
-    __shared__ int tile_row_k[BLOCK_SIZE];
-    __shared__ int tile_col_k[BLOCK_SIZE];
+    __shared__ int tile_row_k[BLOCK_SIZE], tile_col_k[BLOCK_SIZE];
 
     int block_row = blockIdx.y;
     int block_col = blockIdx.x;
@@ -22,20 +21,18 @@ __global__ void fw_kernel(int *dist, int n, int k) {
 
     if (thread_row == 0) {
         int j_local = block_col * BLOCK_SIZE + thread_col;
-        if (j_local < n) {
+        if (j_local < n)
             tile_row_k[thread_col] = dist[k * n + j_local];
-        } else {
+        else
             tile_row_k[thread_col] = INF;
-        }
     }
 
     if (thread_col == 0) {
         int i_local = block_row * BLOCK_SIZE + thread_row;
-        if (i_local < n) {
+        if (i_local < n)
             tile_col_k[thread_row] = dist[i_local * n + k];
-        } else {
+        else
             tile_col_k[thread_row] = INF;
-        }
     }
     
     __syncthreads();
@@ -49,9 +46,8 @@ __global__ void fw_kernel(int *dist, int n, int k) {
         
         if (ik_dist != INF && kj_dist != INF) {
             int new_dist = ik_dist + kj_dist;
-            if (dist[i * n + j] > new_dist) {
+            if (dist[i * n + j] > new_dist)
                 dist[i * n + j] = new_dist;
-            }
         }
     }
 }
@@ -77,11 +73,10 @@ int main(int argc, char *argv[]) {
     char buffer[10];
     for (int i = 0; i < n * n; i++) {
         fscanf(file, "%s", buffer);
-        if (strcmp(buffer, "INF") == 0) {
+        if (strcmp(buffer, "INF") == 0)
             h_dist[i] = INF;
-        } else {
+        else
             h_dist[i] = atoi(buffer);
-        }
     }
     fclose(file);
 
@@ -98,9 +93,8 @@ int main(int argc, char *argv[]) {
 
     cudaEventRecord(start);
 
-    for (int k = 0; k < n; k++) {
+    for (int k = 0; k < n; k++)
         fw_kernel<<<numBlocks, threadsPerBlock>>>(d_dist, n, k);
-    }
 
     cudaEventRecord(stop);
     cudaEventSynchronize(stop);

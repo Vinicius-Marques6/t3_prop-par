@@ -11,16 +11,11 @@
 #define INF INT_MAX
 
 void fw_sequential(int **dist, int n) {
-    for (int k = 0; k < n; k++) {
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                if (dist[i][k] != INF && dist[k][j] != INF &&
-                    dist[i][k] + dist[k][j] < dist[i][j]) {
+    for (int k = 0; k < n; k++)
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                if (dist[i][k] != INF && dist[k][j] != INF && dist[i][k] + dist[k][j] < dist[i][j])
                     dist[i][j] = dist[i][k] + dist[k][j];
-                }
-            }
-        }
-    }
 }
 
 int main(int argc, char *argv[]) {
@@ -41,31 +36,28 @@ int main(int argc, char *argv[]) {
 
     // Alocação de memória
     int **graph = (int **)malloc(n * sizeof(int *));
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++)
         graph[i] = (int *)malloc(n * sizeof(int));
-    }
 
     // Leitura da matriz
     char buffer[10];
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++)
         for (int j = 0; j < n; j++) {
             fscanf(file, "%s", buffer);
-            if (strcmp(buffer, "INF") == 0) {
+            if (strcmp(buffer, "INF") == 0)
                 graph[i][j] = INF;
-            } else {
+            else
                 graph[i][j] = atoi(buffer);
-            }
         }
-    }
+
     fclose(file);
 
     // Alocação e inicialização da matriz de distâncias
     int **dist = (int **)malloc(n * sizeof(int *));
     for (int i = 0; i < n; i++) {
         dist[i] = (int *)malloc(n * sizeof(int));
-        for (int j = 0; j < n; j++) {
+        for (int j = 0; j < n; j++)
             dist[i][j] = graph[i][j];
-        }
     }
 
     clock_t start = clock();
